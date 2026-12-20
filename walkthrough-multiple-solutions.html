@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detecting multiple solutions: the problem, the confound, and the estimand</title>
+<style>
+  :root {
+    --ink: #1a1f24;
+    --ink-soft: #4a5560;
+    --rule: #d8dde2;
+    --surface: #ffffff;
+    --wash: #f4f6f8;
+    --accent-neutral: #0072B2;
+    --accent-dir: #E69F00;
+    --accent-stab: #009E73;
+    --accent-strong: #CC79A7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 0 1.25rem 5rem;
+    background: var(--surface); color: var(--ink);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  main { max-width: 740px; margin: 0 auto; }
+  header { margin: 3.5rem 0 2.5rem; }
+  h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 .5rem; letter-spacing: -0.015em; }
+  .subtitle { color: var(--ink-soft); font-size: 1.02rem; margin: 0; }
+  h2 { font-size: 1.3rem; margin: 2.8rem 0 .8rem; letter-spacing: -0.01em; }
+  h2 .no { color: var(--ink-soft); font-weight: 600; margin-right: .5rem; }
+  p { margin: 0 0 1rem; }
+  blockquote {
+    margin: 1.2rem 0; padding: .8rem 1.1rem;
+    border-left: 3px solid var(--accent-neutral);
+    background: var(--wash); color: var(--ink);
+    font-size: .98rem;
+  }
+  blockquote .who { display: block; margin-top: .4rem; color: var(--ink-soft); font-size: .85rem; }
+  .formula {
+    margin: 1.2rem 0; padding: .9rem 1.1rem;
+    background: var(--wash); border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .92rem; overflow-x: auto; white-space: nowrap;
+  }
+  .note {
+    font-size: .9rem; color: var(--ink-soft);
+    margin: .6rem 0 1.2rem;
+  }
+  figure { margin: 1.8rem 0; }
+  figcaption { font-size: .88rem; color: var(--ink-soft); margin-top: .55rem; line-height: 1.5; }
+  table {
+    border-collapse: collapse; width: 100%; margin: 1.2rem 0;
+    font-size: .93rem;
+  }
+  th, td { text-align: left; padding: .45rem .7rem; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 600; font-size: .85rem; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .keybox {
+    margin: 1.6rem 0; padding: 1rem 1.2rem;
+    border: 1px solid var(--rule); border-radius: 8px;
+    background: var(--surface);
+  }
+  .keybox strong { display: block; margin-bottom: .3rem; }
+  .swatch { display:inline-block; width:.7em; height:.7em; border-radius:2px; margin-right:.35em; vertical-align:baseline; }
+  svg text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <h1>Detecting multiple solutions</h1>
+  <p class="subtitle">Why the obvious test fires under pure drift, what should actually change, and how large the real signal is. lizard_runner working note, 9&nbsp;December&nbsp;2026.</p>
+</header>
+
+<h2><span class="no">1</span>The question</h2>
+
+<p>The project asks when evolution finds <em>multiple solutions</em>: different underlying trait combinations that deliver the same whole-organism performance. Ted's definition, from discussion #64:</p>
+
+<blockquote>"We are defining Multiple Solutions as DIFFERENT underlying traits, or values of traits, or correlations among lower-level traits that yield SIMILAR levels of higher-level performance."
+<span class="who">— Ted, discussion #64. Many-to-one mapping is the mechanism that permits this.</span></blockquote>
+
+<p>The simulation gives us a perfect test bed, because in lizard_runner the map from the six base traits to sprint speed is known and fixed in the code:</p>
+
+<div class="formula">sprint&nbsp;=&nbsp;(2·(femur&nbsp;+&nbsp;tibia)&nbsp;+&nbsp;pelvis_width·sin(rotation))&nbsp;×&nbsp;(2·thigh·fast_twitch)&nbsp;/&nbsp;1000</div>
+
+<p>The first factor is stride length <strong>L</strong>; the second is stride frequency <strong>F</strong>. Sprint is their product. The function never changes during a run — whatever evolves, it is not the map. That is exactly what makes the detection question sharp: a test for "the functional relationship evolved" has a known true answer in every simulation, and the answer is <em>no</em>.</p>
+
+<h2><span class="no">2</span>Why the obvious test fires under pure drift</h2>
+
+<p>Part&nbsp;1 of the current testing scheme regresses sprint on the six standardized traits and F-tests the generation&nbsp;×&nbsp;trait interaction terms. Ted's observation is that this test rejects essentially always — "even if we compare the first and second generations" of a drift run — and his 3&nbsp;December conclusion was the right one: "we do not know what we should expect under pure random genetic drift."</p>
+
+<p>The October analysis of the 440-run drift set answers that. A linear regression of a product on its inputs has slopes equal to the partial derivatives of the product evaluated at the current trait means. For femur, the derivative is 2F/1000: the slope on femur is set by the <em>current mean</em> of thigh and fast-twitch. Drift moves every trait mean. So the slopes move, the generation&nbsp;×&nbsp;trait interaction fires, and the test rejects — while the function sat still. The numbers:</p>
+
+<table>
+  <tr><th>Check on the 440 drift runs</th><th>Result</th></tr>
+  <tr><td>Interaction significant, whole population</td><td class="num">431 of 440 runs</td></tr>
+  <tr><td>Interaction significant, n&nbsp;=&nbsp;20 subsample</td><td class="num">298 of 440 runs</td></tr>
+  <tr><td>Correlation of fitted slope changes with the changes the known function predicts from the trait means alone</td><td class="num">r&nbsp;=&nbsp;0.986</td></tr>
+  <tr><td>Log-scale slopes (where a pure product has slope exactly 1)</td><td class="num">1.000 in every run, every generation</td></tr>
+</table>
+
+<p>Part&nbsp;2 — Bartlett and Jennrich tests on the trait correlation matrix between generations — behaves correctly: Jennrich rejects in 34 of 440 drift runs and Bartlett in 25, against 22 expected at the nominal rate, because the six base traits are built independent. The matrix tests are honest; they simply have nothing to find under drift.</p>
+
+<div class="keybox">
+  <strong>The estimand question</strong>
+  Part&nbsp;1 does not need a better p-value; it needs a different target. When the trait→performance map is a known deterministic product, fitted slopes <em>must</em> drift with the trait means. The question to settle before fitting anything is: <em>what quantity should change if multiple solutions evolved?</em>
+</div>
+
+<h2><span class="no">3</span>Method two: the covariance estimand</h2>
+
+<p>Think of the trait space with sprint drawn as contours. Because sprint&nbsp;=&nbsp;L·F/1000, the iso-sprint sets are curves of constant product: a ridge of trait combinations that all run the same speed. "Different combinations, same sprint" is not a slope statement — it is a statement about where the population's variation sits relative to that ridge.</p>
+
+<figure>
+<svg viewBox="0 0 740 300" role="img" aria-label="Two panels comparing a round trait cloud under drift with a ridge-hugging cloud under stabilizing selection">
+  <!-- panel 1: drift -->
+  <g transform="translate(30,20)">
+    <text x="150" y="8" font-size="13" font-weight="600" fill="#1a1f24" text-anchor="middle">Drift</text>
+    <line x1="40" y1="230" x2="300" y2="230" stroke="#9aa3ab" stroke-width="1"/>
+    <line x1="40" y1="230" x2="40" y2="30" stroke="#9aa3ab" stroke-width="1"/>
+    <text x="170" y="252" font-size="12" fill="#4a5560" text-anchor="middle">stride length L</text>
+    <text x="22" y="130" font-size="12" fill="#4a5560" text-anchor="middle" transform="rotate(-90 22 130)">stride frequency F</text>
+    <!-- iso-sprint hyperbolas L*F = c -->
+    <path d="M 60 60 Q 90 150 280 200" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <path d="M 85 45 Q 130 130 295 170" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <path d="M 120 38 Q 175 110 300 140" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <text x="288" y="212" font-size="10" fill="#9aa3ab">iso-sprint</text>
+    <!-- round cloud -->
+    <g fill="#0072B2" opacity="0.75">
+      <circle cx="165" cy="125" r="4"/><circle cx="185" cy="110" r="4"/><circle cx="150" cy="105" r="4"/>
+      <circle cx="175" cy="140" r="4"/><circle cx="195" cy="130" r="4"/><circle cx="160" cy="145" r="4"/>
+      <circle cx="142" cy="128" r="4"/><circle cx="180" cy="95" r="4"/><circle cx="205" cy="115" r="4"/>
+      <circle cx="168" cy="112" r="4"/><circle cx="152" cy="138" r="4"/><circle cx="192" cy="148" r="4"/>
+    </g>
+    <text x="172" y="78" font-size="11.5" fill="#0072B2" text-anchor="middle">round cloud: r(L,F) ≈ 0</text>
+  </g>
+  <!-- panel 2: stabilizing -->
+  <g transform="translate(400,20)">
+    <text x="150" y="8" font-size="13" font-weight="600" fill="#1a1f24" text-anchor="middle">Stabilizing selection on sprint</text>
+    <line x1="40" y1="230" x2="300" y2="230" stroke="#9aa3ab" stroke-width="1"/>
+    <line x1="40" y1="230" x2="40" y2="30" stroke="#9aa3ab" stroke-width="1"/>
+    <text x="170" y="252" font-size="12" fill="#4a5560" text-anchor="middle">stride length L</text>
+    <!-- iso-sprint hyperbolas -->
+    <path d="M 60 60 Q 90 150 280 200" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <path d="M 85 45 Q 130 130 295 170" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <path d="M 120 38 Q 175 110 300 140" fill="none" stroke="#c9d1d8" stroke-width="1.4"/>
+    <!-- gradient arrow, perpendicular to middle iso-curve near its middle -->
+    <line x1="150" y1="118" x2="196" y2="76" stroke="#4a5560" stroke-width="1.6"/>
+    <path d="M 196 76 l -10 2 l 5 9 z" fill="#4a5560"/>
+    <text x="212" y="70" font-size="10.5" fill="#4a5560">∇sprint</text>
+    <!-- elongated cloud along the middle iso-curve -->
+    <g fill="#009E73" opacity="0.8">
+      <circle cx="100" cy="78" r="4"/><circle cx="118" cy="96" r="4"/><circle cx="136" cy="112" r="4"/>
+      <circle cx="155" cy="124" r="4"/><circle cx="176" cy="135" r="4"/><circle cx="198" cy="144" r="4"/>
+      <circle cx="222" cy="152" r="4"/><circle cx="246" cy="158" r="4"/><circle cx="128" cy="100" r="4"/>
+      <circle cx="166" cy="133" r="4"/><circle cx="210 " cy="151" r="4"/><circle cx="188" cy="136" r="4"/>
+    </g>
+    <text x="150" y="190" font-size="11.5" fill="#009E73" text-anchor="middle">cloud hugs the ridge: r(L,F) &lt; 0</text>
+  </g>
+</svg>
+<figcaption>The geometry of the covariance estimand. Gray curves are iso-sprint sets (constant L·F). Under drift the genetic variation is a round cloud: no correlation between the factors. Stabilizing selection toward a target removes variance along the sprint gradient and spares the iso-sprint direction, so the surviving variation stretches along the ridge — a negative within-generation genetic correlation between L and F. That correlation <em>is</em> "different combinations, same sprint," written as a covariance.</figcaption>
+</figure>
+
+<p>So method two replaces the slope question with the covariance question. The estimand is r(L,&nbsp;F): the within-generation genetic correlation between the two factors of the sprint product, tracked as a smooth function of generation. The estimator is the same hierarchy Esra's machinery uses for varying coefficients, pointed at the covariance instead of the slopes:</p>
+
+<ol>
+  <li>At every logged generation of every run, compute the sample correlation of the breeding values of L and F, and Fisher-z transform it (so its sampling error is known: SD&nbsp;=&nbsp;1/√(n−3)).</li>
+  <li>Model z(t) as a cubic B-spline in generation — the smooth mean trajectory — with a random intercept per replicate run, exactly where the Kürüm model puts its facility effect.</li>
+  <li>Read off the trajectory with its confidence band, per selection regime. Drift is the null; stabilizing runs are the positive control.</li>
+</ol>
+
+<p>Everything that made the varying-coefficient proposal attractive — smoothness in time, honest uncertainty, pooling across replicates, room for run-level covariates — carries over unchanged. Only the target differs, and the target is the one quantity that moves <em>only</em> when the biology Ted describes is actually happening.</p>
+
+<h2><span class="no">4</span>How large is the real signal?</h2>
+
+<p>Today's experiment ran 70 fresh runs of the main model: neutral, directional (S&nbsp;=&nbsp;5), and stabilizing regimes at N&nbsp;=&nbsp;50 and 200, ten seeds each, 2,000 generations, plus a strong-stabilizing control (selection strength 100, target at the founder mean). Pooled over generations 1000–2000 at N&nbsp;=&nbsp;200:</p>
+
+<figure>
+<svg viewBox="0 0 740 240" role="img" aria-label="Dot and interval plot of the pooled factor correlation per regime">
+  <!-- plot area: x maps r from -0.065 to +0.015; x = 620*( (r+0.065)/0.08 ) + 90 -->
+  <line x1="90" y1="30" x2="90" y2="190" stroke="#d8dde2" stroke-width="1"/>
+  <line x1="245" y1="30" x2="245" y2="190" stroke="#d8dde2" stroke-width="1"/>
+  <line x1="400" y1="30" x2="400" y2="190" stroke="#d8dde2" stroke-width="1"/>
+  <line x1="555" y1="30" x2="555" y2="190" stroke="#d8dde2" stroke-width="1"/>
+  <!-- zero line at r=0: x = 90 + 620*(0.065/0.08) = 90+503.75 = 593.75 -->
+  <line x1="594" y1="26" x2="594" y2="196" stroke="#4a5560" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="594" y="215" font-size="11" fill="#4a5560" text-anchor="middle">0</text>
+  <text x="90" y="215" font-size="11" fill="#4a5560" text-anchor="middle">−0.065</text>
+  <text x="245" y="215" font-size="11" fill="#4a5560" text-anchor="middle">−0.045</text>
+  <text x="400" y="215" font-size="11" fill="#4a5560" text-anchor="middle">−0.025</text>
+  <text x="555" y="215" font-size="11" fill="#4a5560" text-anchor="middle">−0.005</text>
+  <text x="370" y="236" font-size="12" fill="#4a5560" text-anchor="middle">pooled genetic correlation r(L, F), generations 1000–2000, ±1.96 SE</text>
+  <!-- rows: neutral r=-0.0015 => x=90+620*(0.0635/0.08)=90+492.1=582; ci ±0.0084 => ±65px -->
+  <g>
+    <line x1="517" y1="52" x2="647" y2="52" stroke="#0072B2" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="582" cy="52" r="6" fill="#0072B2" stroke="#ffffff" stroke-width="2"/>
+    <text x="100" y="56" font-size="12.5" fill="#0072B2" font-weight="600">neutral (drift)   −0.0015</text>
+  </g>
+  <!-- directional r=-0.0001 => x=90+620*(0.0649/0.08)=90+503=593; ci ±0.0055 => ±42.6px -->
+  <g>
+    <line x1="550" y1="94" x2="636" y2="94" stroke="#E69F00" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="593" cy="94" r="6" fill="#E69F00" stroke="#ffffff" stroke-width="2"/>
+    <text x="100" y="98" font-size="12.5" fill="#E69F00" font-weight="600">directional, S = 5   −0.0001</text>
+  </g>
+  <!-- stabilizing r=-0.0264 => x=90+620*(0.0386/0.08)=90+299.1=389; ci ±0.0059 => ±45.7px -->
+  <g>
+    <line x1="343" y1="136" x2="435" y2="136" stroke="#009E73" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="389" cy="136" r="6" fill="#009E73" stroke="#ffffff" stroke-width="2"/>
+    <text x="100" y="140" font-size="12.5" fill="#009E73" font-weight="600">stabilizing, default   −0.026</text>
+  </g>
+  <!-- stabstrong r=-0.0518 => x=90+620*(0.0132/0.08)=90+102.3=192; ci ±0.0059 => ±45.7px -->
+  <g>
+    <line x1="146" y1="178" x2="238" y2="178" stroke="#CC79A7" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="192" cy="178" r="6" fill="#CC79A7" stroke="#ffffff" stroke-width="2"/>
+    <text x="246" y="182" font-size="12.5" fill="#CC79A7" font-weight="600">stabilizing, strength 100   −0.052</text>
+  </g>
+</svg>
+<figcaption>Pooled factor correlation per regime (10 seeds × 101 snapshots of n&nbsp;=&nbsp;200; SE from seed-level means). For scale: the Fisher standard error of a <em>single</em> correlation estimate is 0.243 at n&nbsp;=&nbsp;20 and 0.071 at n&nbsp;=&nbsp;200 — this entire axis spans less than a third of one n&nbsp;=&nbsp;20 standard error.</figcaption>
+</figure>
+
+<p>Three facts carry the argument:</p>
+
+<p><strong>Drift produces nothing.</strong> The neutral factor correlation is −0.0015&nbsp;±&nbsp;0.0043 pooled over a thousand late-generation snapshots: zero. Any correlation an analyst sees in a single drift sample is sampling noise, which is what the October critique of Part&nbsp;2 predicted.</p>
+
+<p><strong>Selection produces a real but small signature that scales with its strength.</strong> Default-strength stabilizing selection settles at −0.026&nbsp;±&nbsp;0.003. Selection six times stronger spikes to −0.18 within the first ten generations — strong selection on abundant standing variation builds the trade-off fast — then mutation–selection balance erodes it to an equilibrium near −0.05.</p>
+
+<p><strong>No single sample can see it, and the hierarchical estimator can.</strong> At n&nbsp;=&nbsp;20 per generation the sampling error (0.243) is ten times the default-regime signal; even a full N&nbsp;=&nbsp;200 census (SE 0.071) is three times too noisy. But the route-2 smoother, pooling ten replicates, resolves the default signal cleanly: at generation 1000 it gives −0.020 [−0.028,&nbsp;−0.012] for stabilizing against +0.006 [−0.002,&nbsp;+0.014] for drift. The discrimination Part&nbsp;1 and Part&nbsp;2 cannot make at any sample size, the pooled-replicate machinery makes with room to spare.</p>
+
+<div class="keybox">
+  <strong>The honest summary</strong>
+  The detection <em>problem</em> — tests that reject under drift — is an artifact with a fully understood mechanism: slopes tracking the moving means of a fixed product. The real <em>signal</em> — a negative within-generation genetic correlation between the sprint factors — exists, scales with the strength of stabilizing selection, tops out near −0.05 at equilibrium, and is invisible to any single-generation estimate. Detecting it is not a p-value problem; it is an estimand choice plus pooled-replicate machinery, which is exactly the conversation to have with a statistician.
+</div>
+
+<p class="note">Sources: October analyses (`part1_confound_check/`, `multiple-solutions-talk/`) on the 440-run drift set; 9&nbsp;Dec experiment and estimator in `slim_work/docs/many-to-one/remote-2026-12-09/` (`how-large-is-it.md`, `route2_covariance_smooth.py`, `stats_all.csv`). All numbers computed from code; none from memory.</p>
+
+</main>
+</body>
+</html>
