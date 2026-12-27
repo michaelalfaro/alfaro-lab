@@ -63,6 +63,8 @@ details.q summary:after{content:"Tap for the answer";display:block;margin-top:10
 details.q[open] summary:after{content:"Answer"}
 details.q .ans{padding:0 16px 14px;border-top:1px dashed var(--line);padding-top:12px}
 details.q .ans b{color:var(--ok)}
+.listen b{display:block;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin-bottom:8px}
+.listen audio{width:100%;display:block}
 footer{max-width:760px;margin:0 auto;padding:0 18px 40px;color:var(--soft);font-size:.82rem}
 a{color:inherit}
 </style>
@@ -71,7 +73,7 @@ a{color:inherit}
 
 <header class="top">
   <h1>ABPMR article review</h1>
-  <p>Three journal articles, condensed for studying on a phone: the take-home, the numbers worth knowing, and practice questions with answers you tap to reveal.</p>
+  <p>Three journal articles, condensed for studying on a phone: the take-home, the numbers worth knowing, and practice questions with answers you tap to reveal. Each article also has an audio summary to listen to, with a spoken quiz at the end.</p>
 </header>
 
 <nav><div>
@@ -87,6 +89,8 @@ a{color:inherit}
   <span class="tag">Article 1 · original research</span>
   <h2>Cognitive Motor Dissociation in Disorders of Consciousness</h2>
   <p class="cite">Bodien YG, Allanson J, Cardone P, et al. N Engl J Med 2024;391:598–608. Senior author N.D. Schiff.</p>
+
+  <div class="card listen"><b>Listen · 8 minutes</b><audio controls preload="none" src="abpmr-audio/abpmr-1-cognitive-motor-dissociation.mp3"></audio></div>
 
   <div class="card home"><b>Take-home</b>
   About 1 in 4 patients who show no response to commands at the bedside can still follow commands on task-based fMRI or EEG. That is cognitive motor dissociation (CMD), and it is more common than earlier studies suggested.</div>
@@ -241,6 +245,8 @@ a{color:inherit}
   <span class="tag">Article 2 · narrative review</span>
   <h2>Traumatic Brain Injury and Dementia: Mechanisms, Risk Stratification, and Clinical Management</h2>
   <p class="cite">Al-Rubaie A. J Clin Neurol 2025;21(4):265–276. Open access (CC BY-NC).</p>
+
+  <div class="card listen"><b>Listen · 9 minutes</b><audio controls preload="none" src="abpmr-audio/abpmr-2-tbi-and-dementia.mp3"></audio></div>
 
   <div class="card home"><b>Take-home</b>
   TBI is a modifiable risk factor for later neurodegeneration, with risk rising with severity and repetition. Chronic neuroinflammation is the central driver. Treatment today is symptomatic and team-based; nothing yet modifies the disease.</div>
@@ -428,6 +434,8 @@ a{color:inherit}
   <h2>Chronic Inflammatory Demyelinating Polyneuropathy: How Pathophysiology Can Guide Treatment</h2>
   <p class="cite">Gable KL, Li Y. Muscle Nerve 2025;72:201–211.</p>
 
+  <div class="card listen"><b>Listen · 10 minutes</b><audio controls preload="none" src="abpmr-audio/abpmr-3-cidp.mp3"></audio></div>
+
   <div class="card home"><b>Take-home</b>
   CIDP involves both innate and adaptive immunity. First-line treatments (immunoglobulin, corticosteroids, plasma exchange) are broad and work, but about a quarter of patients do not respond to IVIg. Newer drugs aim at single steps: FcRn blockade to lower IgG, and inhibition of the classical complement pathway.</div>
 
@@ -612,7 +620,7 @@ a{color:inherit}
 </main>
 
 <footer>
-  A study summary written from the three articles; it is not a substitute for reading them. The practice questions were written for this page and are not actual examination items.
+  A study summary written from the three articles; it is not a substitute for reading them. The practice questions were written for this page and are not actual examination items. The audio is computer-narrated.
 </footer>
 
 </body>
