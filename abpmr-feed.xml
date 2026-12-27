@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd">
+  <channel>
+    <title>ABPMR Article Review</title>
+    <link>https://michaelalfaro.github.io/alfaro-lab/abpmr-article-review.html</link>
+    <description>Audio study summaries of three journal articles for ABPMR preparation, each ending with a spoken quiz. Computer-narrated summaries written from the articles. Companion page with the full text summaries, tables, and tap-to-reveal practice questions: https://michaelalfaro.github.io/alfaro-lab/abpmr-article-review.html</description>
+    <language>en-us</language>
+    <itunes:author>Alfaro Lab</itunes:author>
+    <itunes:explicit>false</itunes:explicit>
+    <item>
+      <title>1. Cognitive Motor Dissociation in Disorders of Consciousness</title>
+      <guid isPermaLink="true">https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-1-cognitive-motor-dissociation.mp3</guid>
+      <pubDate>Fri, 26 Dec 2026 12:00:00 -0800</pubDate>
+      <itunes:duration>496</itunes:duration>
+      <enclosure url="https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-1-cognitive-motor-dissociation.mp3" type="audio/mpeg" length="3967470"/>
+      <description>What cognitive motor dissociation means, the diagnostic ladder, how the study was done and who was in it, the surprising result, why it matters clinically, and the limitations the authors name. Spoken quiz at the end.</description>
+    </item>
+    <item>
+      <title>2. Traumatic Brain Injury and Dementia: Mechanisms, Risk Stratification, and Clinical Management</title>
+      <guid isPermaLink="true">https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-2-tbi-and-dementia.mp3</guid>
+      <pubDate>Fri, 26 Dec 2026 11:00:00 -0800</pubDate>
+      <itunes:duration>549</itunes:duration>
+      <enclosure url="https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-2-tbi-and-dementia.mp3" type="audio/mpeg" length="4390647"/>
+      <description>Terms and severity, the review's risk table, three clinical imperatives, the four mechanistic pathways and the neuroinflammation cascade, clinical picture, and diagnosis. Spoken quiz at the end.</description>
+    </item>
+    <item>
+      <title>3. Chronic Inflammatory Demyelinating Polyneuropathy: How Pathophysiology Can Guide Treatment</title>
+      <guid isPermaLink="true">https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-3-cidp.mp3</guid>
+      <pubDate>Fri, 26 Dec 2026 10:00:00 -0800</pubDate>
+      <itunes:duration>603</itunes:duration>
+      <enclosure url="https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-3-cidp.mp3" type="audio/mpeg" length="4822211"/>
+      <description>CIDP pathophysiology and how it guides treatment choice. Spoken quiz at the end.</description>
+    </item>
+  </channel>
+</rss>
