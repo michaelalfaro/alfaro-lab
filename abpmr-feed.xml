@@ -3,7 +3,7 @@
   <channel>
     <title>ABPMR Article Review</title>
     <link>https://michaelalfaro.github.io/alfaro-lab/abpmr-article-review.html</link>
-    <description>Audio study summaries of three journal articles for ABPMR preparation, each ending with a spoken quiz. Computer-narrated summaries written from the articles. Companion page with the full text summaries, tables, and tap-to-reveal practice questions: https://michaelalfaro.github.io/alfaro-lab/abpmr-article-review.html</description>
+    <description>Audio study summaries of four journal articles for ABPMR preparation, each ending with a spoken quiz. Computer-narrated summaries written from the articles. Companion page with the full text summaries, tables, and tap-to-reveal practice questions: https://michaelalfaro.github.io/alfaro-lab/abpmr-article-review.html</description>
     <language>en-us</language>
     <itunes:author>Alfaro Lab</itunes:author>
     <itunes:explicit>false</itunes:explicit>
@@ -30,6 +30,14 @@
       <itunes:duration>603</itunes:duration>
       <enclosure url="https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-3-cidp.mp3" type="audio/mpeg" length="4822211"/>
       <description>CIDP pathophysiology and how it guides treatment choice. Spoken quiz at the end.</description>
+    </item>
+    <item>
+      <title>4. Effects of Exercise on Bone Density and Physical Performance in Postmenopausal Women</title>
+      <guid isPermaLink="true">https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-4-exercise-postmenopausal-bone.mp3</guid>
+      <pubDate>Fri, 26 Dec 2026 09:00:00 -0800</pubDate>
+      <itunes:duration>593</itunes:duration>
+      <enclosure url="https://michaelalfaro.github.io/alfaro-lab/abpmr-audio/abpmr-4-exercise-postmenopausal-bone.mp3" type="audio/mpeg" length="4742591"/>
+      <description>A systematic review and meta-analysis of adding exercise to medicine or supplements: background, methods, results for bone density and for physical performance, the authors' explanations, and limitations. Spoken quiz at the end.</description>
     </item>
   </channel>
 </rss>
